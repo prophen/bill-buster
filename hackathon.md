@@ -3,10 +3,10 @@
 - **Project:** Bill Buster
 - **Event:** Convex All Gas Hackathon
 - **What it does:** Paste the content of a bill email (or add the bill manually) and it extracts the details, checks competitor pricing, drafts a negotiation email for your approval, generates a phone/chat script, and tracks your savings.
-- **Live app:** not deployed
+- **Live app:** https://blessed-scorpion-677.convex.site/
 - **Repo:** https://github.com/prophen/bill-buster
 - **Frontend:** Convex static hosting
-- **Convex deployment:** not deployed
+- **Convex deployment:** https://blessed-scorpion-677.convex.cloud
 - **Components:** @convex-dev/static-hosting, @firecrawl/firecrawl-convex, @agentmail/convex
 - **Convex features:** schema, tables, indexes, queries, mutations, actions, HTTP actions, crons, scheduled functions, realtime queries
 - **Auth:** Convex Auth
