@@ -1,8 +1,10 @@
 # Bill Buster
 
-Forward a bill, pay less. Built for the Convex "All Gas" Hackathon.
+Paste a bill, pay less. Built for the Convex "All Gas" Hackathon.
 
-Bill Buster gives you an inbox address. Forward any bill email (internet, mobile, insurance, subscriptions) and it extracts what you pay, checks competitor and vendor promo pricing with Firecrawl, drafts a negotiation email with OpenAI, and sends it through AgentMail once you approve. A live dashboard tracks your bills and total savings.
+Paste the content of a bill email (internet, mobile, insurance, subscriptions), or add the bill manually. Bill Buster extracts what you pay, checks competitor and vendor promo pricing with Firecrawl, drafts a negotiation email and a phone script with OpenAI, and sends the email through AgentMail once you approve. A live dashboard tracks your bills and total savings.
+
+Live app: https://blessed-scorpion-677.convex.site/
 
 ## Demo
 
@@ -11,10 +13,10 @@ Bill Buster gives you an inbox address. Forward any bill email (internet, mobile
 ## Stack
 
 - Frontend: Vite + React + TypeScript + Tailwind, served from Convex via the `@convex-dev/static-hosting` component (`*.convex.site`)
-- Backend: Convex (queries, mutations, actions, crons, HTTP actions, file storage, realtime subscriptions)
+- Backend: Convex (queries, mutations, actions, crons, HTTP actions, realtime subscriptions)
 - Auth: `@convex-dev/auth` with the Password provider
 - Web data: `@firecrawl/firecrawl-convex` component (search + scrape competitor and promo pricing)
-- Email: `@agentmail/convex` component (inbound bill emails via webhook, outbound negotiation emails)
+- Email: approved drafts are sent with a direct AgentMail REST call from `convex/outreach.ts` (`POST /v0/inboxes/{id}/messages/send`), using `AGENTMAIL_API_KEY` and `AGENTMAIL_INBOX_ID`. The `@agentmail/convex` component stays registered for the inbound webhook at `/agentmail/webhook` and is not used to send. Forwarding a bill to that inbox never worked end to end, so the app takes a pasted email or a manual entry.
 - Drafting and extraction: OpenAI structured output
 
 ## Environment variables
@@ -25,8 +27,11 @@ Set these in the Convex dashboard (Settings > Environment Variables) for the dep
 | --- | --- |
 | `OPENAI_API_KEY` | Bill extraction and negotiation draft generation |
 | `FIRECRAWL_API_KEY` | Competitor and vendor promo pricing lookups (20k free credits for hackathon participants registered on Luma) |
-| `AGENTMAIL_API_KEY` | Sending and receiving mail through the app inbox |
-| `AGENTMAIL_WEBHOOK_SECRET` | Verifying the inbound mail webhook signature |
+| `AGENTMAIL_API_KEY` | Bearer token for the direct AgentMail send call |
+| `AGENTMAIL_INBOX_ID` | Inbox id that send call posts to |
+| `AGENTMAIL_WEBHOOK_SECRET` | Required app env var named for the inbound webhook. The send path does not read it, and `app.use(agentmail)` does not forward it into the component. |
+
+`OPENAI_MODEL` overrides extraction and drafts (default `gpt-4o-mini`). `AGENTMAIL_BASE_URL` overrides the AgentMail API base (default `https://api.agentmail.to/v0`). `FIRECRAWL_WEBHOOK_SECRET` is optional and is forwarded to the Firecrawl component.
 
 The frontend needs `VITE_CONVEX_URL` at build time (the Convex deployment URL, e.g. `https://<name>.convex.cloud`). The static-hosting component injects this automatically on `*.convex.site` deploys; for local dev, put it in a `.env.local` file (not committed).
 
@@ -43,20 +48,19 @@ npm run dev
 ## Deploy
 
 ```bash
-npx convex deploy
-npm run build
+npm run deploy
 ```
 
-Then serve `dist/` through the static-hosting component to get your `*.convex.site` URL (see `convex/convex.config.ts`).
+That runs `npx @convex-dev/static-hosting deploy`: it builds the frontend, pushes the Convex functions, and uploads `dist/` through the static-hosting component. The site is served at the deployment's `*.convex.site` URL (see `convex/convex.config.ts`).
 
 ## Project layout
 
 - `convex/schema.ts` : bills, priceChecks, drafts, savings (+ auth tables)
 - `convex/auth.ts` : auth config (Password provider)
 - `convex/bills.ts` : user-gated queries and mutations for bills
-- `convex/ingest.ts` : internal handler for inbound AgentMail messages, extracts bill fields with OpenAI
-- `convex/negotiate.ts` : action that Firecrawl-checks pricing and drafts the negotiation email
-- `convex/outreach.ts` : user-approved send through AgentMail
+- `convex/ingest.ts` : paste-in extraction (`ingestPastedBill`) and the inbound AgentMail handler; both extract bill fields with OpenAI
+- `convex/negotiate.ts` : action that Firecrawl-checks pricing and drafts the negotiation email and phone script
+- `convex/outreach.ts` : user-approved send through the AgentMail REST API
 - `convex/crons.ts` : weekly price re-check
-- `convex/http.ts` : AgentMail inbound webhook
+- `convex/http.ts` : AgentMail inbound webhook and static-hosting routes
 - `src/` : React UI (sign in, dashboard, bill detail, add bill, settings)
