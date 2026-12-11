@@ -35,7 +35,7 @@ Scaffolded the full app. Schema with bills, priceChecks, drafts, savings tables 
 - UI: sending indicator, failure notice on the draft panel, delivery confirmation on the sent panel, retry button when delivery was never confirmed (`convex/outreach.ts`, `convex/bills.ts`, `convex/schema.ts`, `src/components/BillDetail.tsx`).
 
 ### 2026-09-20 - first real send (bounced on AI-guessed address)
-- End-to-end delivery proven: the direct-send action got a 2xx + message_id from AgentMail and SES attempted delivery. The message bounced (`550 5.1.0 Not our Customer`) because it went to `[redacted inbox]`, an address the AI guessed at draft time; the retry path had reused the stored draft To instead of the address she typed. A bounce notification was observed, but it was never verified whether it arrived through the AgentMail webhook.
+- End-to-end delivery proven: the direct-send action got a 2xx + message_id from AgentMail and SES attempted delivery. The message bounced (`550 5.1.0 Not our Customer`) because it went to `customer.service@xfinity.com`, an address the AI guessed at draft time; the retry path had reused the stored draft To instead of the address she typed. A bounce notification was observed, but it was never verified whether it arrived through the AgentMail webhook.
 - Fixes: `sendDraft` accepts `force` for an explicit resend; the sent panel has a "Send to a different address" box so the recipient is always explicit; the draft prompt now says never to invent an email address (`convex/outreach.ts`, `convex/negotiate.ts`, `src/components/BillDetail.tsx`).
 
 ### 2026-09-20 - phone/chat script tab

@@ -16,7 +16,7 @@ Live app: https://blessed-scorpion-677.convex.site/
 - Backend: Convex (queries, mutations, actions, crons, HTTP actions, realtime subscriptions)
 - Auth: `@convex-dev/auth` with the Password provider
 - Web data: `@firecrawl/firecrawl-convex` component (search + scrape competitor and promo pricing)
-- Email: approved drafts are sent with a direct AgentMail REST call from `convex/outreach.ts` (`POST /v0/inboxes/{id}/messages/send`), using `AGENTMAIL_API_KEY` and `AGENTMAIL_INBOX_ID`. The `@agentmail/convex` component stays registered for the inbound webhook at `/agentmail/webhook` and is not used to send. Forwarding a bill to that inbox never worked end to end, so the app takes a pasted email or a manual entry.
+- Email: approved drafts are sent with a direct AgentMail REST call from `convex/outreach.ts` (`POST /v0/inboxes/{id}/messages/send`), using `AGENTMAIL_API_KEY` and `AGENTMAIL_INBOX_ID`. The `@agentmail/convex` component stays registered for the inbound webhook at `/agentmail/webhook` and is not used to send.
 - Drafting and extraction: OpenAI structured output
 
 ## Environment variables
